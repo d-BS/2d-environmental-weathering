@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://comtt5wmwvy75"]
+
+[ext_resource type="Script" uid="uid://btw00u7mh6uxe" path="res://scripts/l_system.gd" id="1_o0j44"]
+
+[node name="LSystem" type="Node2D" unique_id=537066083]
+script = ExtResource("1_o0j44")
