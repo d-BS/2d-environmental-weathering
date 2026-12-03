@@ -2,7 +2,7 @@ extends Node2D
 
 var pen_pos:Vector2
 var pen_dir:Vector2
-var pen_scale:float = 1.0
+var pen_scale:float
 #add later
 #var pen_color
 
@@ -17,28 +17,29 @@ var scale_stack:Array[float] = []
 
 ## C for Clockwise W,  for counterclockwise, - for rotate left, + for rotate right,
 ## / for reduce scale, [ for push, ] for return, B for branch, A for again
-#var axiom:String = "B"
 
 
 
 
-var seedlings:Array[String] = ["[CWBCWA]", "[WCBWCA]"]
-var b_rep:Array[String] = ["[+/CWBCWA]", "[-/CWBCWA]", "[+/WCBWCA]", "[-/WCBWCA]"]
-var a_rep:Array[String] = ["/CWBCWA", "/CWBCWA", "/WCBWCA", "/WCBWCA"]
-var other_rep_what:String
-var other_rep_end:Array[String]
+## starting values / axiom
+var seedlings:Array[String] = ["CWBCWA", "WCBWCA"]
+
+## each key is replaced with a random one of the values
+var rules:Dictionary = {"A": ["/CWBCWA", "/CWBCWA", "/WCBWCA", "/WCBWCA"],\
+						"B": ["[+/CWBCWA]", "[-/CWBCWA]", "[+/WCBWCA]", "[-/WCBWCA]"]}
 
 
-#var seedlings:Array[String] = ["[AF]"]
-#var b_rep:Array[String] = ["B"]
-#var a_rep:Array[String] = ["BF[-/AF][+/AF]"]
-#var other_rep_what:String
-#var other_rep_end:Array[String]
+#example of fractal binary tree
+#var seedlings:Array[String] = ["FA"]
+
+## each key is replaced with a random one of the values
+#var rules:Dictionary = {"A":["BF[-/FA]+/FA"]}
 
 
 
 
-var sys:String = seedlings[randi_range(0, seedlings.size() - 1)]
+
+var sys:String = seedlings.pick_random()
 
 
 
@@ -47,12 +48,11 @@ func _ready() -> void:
 	
 	#seed(0)
 	
-	
 	pass # Replace with function body.
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	pass
 
 
@@ -62,43 +62,35 @@ func _draw() -> void:
 	scan_sys()
 	draw_sys()
 	
-	
 	pass
 
 func pen_setup():
 	
 	pen_pos = Vector2(320, 300)
 	pen_dir = Vector2.UP
+	pen_scale = 1.0
+	
 	base_size = 30
 	
-	color_base = Color.SADDLE_BROWN
+	color_base = Color.WHITE
 	color_top = Color.GREEN
 	
 	
 
 func scan_sys():
 	
+	#one-liner that:
+	#	splits sys into an array of single-char strings
+	#	replaces each element with appropriate value from rules, if possible
+	#	then merges back into single string
+	sys = "".join(PackedStringArray(\
+		Array(sys.split()).map(func(l:String): \
+							return rules[l].pick_random()\
+								if rules.has(l) else l)\
+							)\
+						)
 	
-	
-	var new_sys:String = ""
-	for l in sys:
-		
-		var find:int = other_rep_what.find(l)
-		if l == 'A':
-			new_sys += a_rep[randi_range(0, a_rep.size() - 1)]
-		elif l == 'B':
-			new_sys += b_rep[randi_range(0, b_rep.size() - 1)]
-		
-		elif find != -1:
-			
-			new_sys += other_rep_end[find]
-			
-		else:
-			new_sys += l
-	
-	sys = new_sys
-	
-	
+	print(sys)
 	
 	pass
 
