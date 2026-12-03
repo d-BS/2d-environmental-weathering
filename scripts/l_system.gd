@@ -1,42 +1,83 @@
 extends Node2D
 
+
+#parameters that change during l-system process
 var pen_pos:Vector2
 var pen_dir:Vector2
 var pen_scale:float
-#add later
-#var pen_color
+var pen_size:float = -1:
+	set(value):
+		if value < 1:
+			value = -1
+		pen_size = value
 
-var color_base:Color
-var color_top:Color
-
-var base_size:float
 
 var pos_stack:Array[Vector2] = []
 var dir_stack:Array[Vector2] = []
 var scale_stack:Array[float] = []
-
-## C for Clockwise W,  for counterclockwise, - for rotate left, + for rotate right,
-## / for reduce scale, [ for push, ] for return, B for branch, A for again
+var size_stack:Array[float] = []
 
 
+#parameters that stay the same
+var color_base:Color
+var color_top:Color
+
+var base_size:float
+var pen_turn:float
+var delta_scale:float
+var turn_variance: float = 0.25
+
+
+
+## C for Clockwise W,  for counterclockwise, - for turn left, + for turn right,
+## F for forward
+## > for reduce step/turn scale, < for increase scale,
+## ^ for increase pen size, v for reduce pen size
+## [ for push, ] for return,
+## 
+
+## adding later: * for fruit, L for leaf, using @ export texutres
 
 
 ## starting values / axiom
 var seedlings:Array[String] = ["CWBCWA", "WCBWCA"]
 
-## each key is replaced with a random one of the values
-var rules:Dictionary = {"A": ["/CWBCWA", "/CWBCWA", "/WCBWCA", "/WCBWCA"],\
-						"B": ["[+/CWBCWA]", "[-/CWBCWA]", "[+/WCBWCA]", "[-/WCBWCA]"]}
+## each key is replaced with a random one of it's corrosponding values
+var rules:Dictionary = {"A": [">vCWBCWA", ">vWCBWCA"],\
+						"B": ["[+>vCWBCWA]", "[->vCWBCWA]", "[+>vWCBWCA]", "[->vWCBWCA]"]}
+
 
 
 #example of fractal binary tree
 #var seedlings:Array[String] = ["FA"]
-
-## each key is replaced with a random one of the values
-#var rules:Dictionary = {"A":["BF[-/FA]+/FA"]}
+#var rules:Dictionary = {"A":["F[->vFA]+>vFA"]}
 
 
+#thistle / shrub
+#pen_angle = PI / 8
+#var seedlings:Array[String] = ["X"]
+#var rules:Dictionary = {"X": ["F-[>v[X]+X]+F[+FX]-X"]}
 
+
+#Dragon curve
+#angle = PI / 2
+#var seedlings:Array[String] = ["FX"]
+#var rules:Dictionary = {"X": ["X+>vYF+"],\
+#						"Y": ["-FX-Y"]}
+
+
+#spiky thistle
+#angle = PI / 4
+#var seedlings:Array[String] = ["A"]
+#var rules:Dictionary = {"X": ["A"],\
+#						"Y": ["B"],\
+#						"F": [">^Fv<"],
+#						"A": ["F[+X]FB"],\
+#						"B": ["F[-Y]FA"]}
+
+#brush
+#var seedlings:Array[String] = ["F"]
+#var rules:Dictionary = {"F": ["F[+F]F[-F]F"]}
 
 
 var sys:String = seedlings.pick_random()
@@ -52,31 +93,41 @@ func _ready() -> void:
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
+
 func _process(_delta: float) -> void:
+	
+	
 	pass
 
 
 func _draw() -> void:
 	
 	pen_setup()
-	scan_sys()
 	draw_sys()
 	
 	pass
 
 func pen_setup():
 	
-	pen_pos = Vector2(320, 300)
+	#set start pos
+	pen_pos = Vector2(320, 350)
+	#pen_pos = Vector2(640, 360) / 2
 	pen_dir = Vector2.UP
+	
+	#reset
 	pen_scale = 1.0
 	
+	#different depeinding on growth
+	pen_turn = PI / 3
 	base_size = 30
-	
+	delta_scale = .75
 	color_base = Color.WHITE
 	color_top = Color.GREEN
-	
+	pen_size = 10
 	
 
+
+## updates sys according to rules
 func scan_sys():
 	
 	#one-liner that:
@@ -90,7 +141,6 @@ func scan_sys():
 							)\
 						)
 	
-	print(sys)
 	
 	pass
 
@@ -98,9 +148,14 @@ func scan_sys():
 func draw_sys():
 	
 	
+	
 	for i in sys:
 		
-		var rot:float = randf_range(.5, 2)
+		
+		
+		var rot:float = randf_range(1.5, 2.5)#pen_turn
+		
+		var turn_delta = turn_variance * randf() + 1
 		
 		
 		match i:
@@ -108,15 +163,21 @@ func draw_sys():
 			"F":
 				fwd(base_size * pen_scale)
 			"C":
-				cw(rot, base_size * pen_scale)
+				cw(rot, base_size * pen_scale, 5)
 			"W":
-				ccw(rot, base_size * pen_scale)
+				ccw(rot, base_size * pen_scale, 5)
 			"-":
-				pen_dir = pen_dir.rotated(-PI/4)
+				pen_dir = pen_dir.rotated(-pen_turn * turn_delta)
 			"+":
-				pen_dir = pen_dir.rotated(PI/4)
-			"/":
-				pen_scale *= .8
+				pen_dir = pen_dir.rotated(pen_turn * turn_delta)
+			">":
+				pen_scale *= delta_scale
+			"<":
+				pen_scale /= delta_scale
+			"v":
+				pen_size *= delta_scale
+			"^":
+				pen_size /= delta_scale
 			"[":
 				push_all()
 			"]":
@@ -143,7 +204,7 @@ func cw(amt:float, radius:float, detail:int = 10):
 	var start_angle:float = (-rad_dir).angle()
 	var end_angle:float = start_angle + amt
 	
-	draw_arc(center, radius, start_angle, end_angle, detail, get_color())
+	draw_arc(center, radius, start_angle, end_angle, detail, get_color(), pen_size)
 	
 	pen_pos = center + Vector2.from_angle(end_angle) * radius#-rad_dir.rotated(amt) * radius
 	
@@ -161,7 +222,7 @@ func ccw(amt:float, radius:float, detail:int = 10):
 	var start_angle:float = (-rad_dir).angle()
 	var end_angle:float = start_angle - amt
 	
-	draw_arc(center, radius, start_angle, end_angle, detail, get_color())
+	draw_arc(center, radius, start_angle, end_angle, detail, get_color(), pen_size)
 	
 	pen_pos = center + Vector2.from_angle(end_angle) * radius#-rad_dir.rotated(amt) * radius
 	
@@ -175,7 +236,7 @@ func fwd(amt:float):
 	
 	var line_end:Vector2 = pen_pos + pen_dir * amt
 	
-	draw_line(pen_pos, line_end, get_color())
+	draw_line(pen_pos, line_end, get_color(), pen_size)
 	
 	pen_pos = line_end
 
@@ -186,6 +247,7 @@ func push_all():
 	pos_stack.push_back(pen_pos)
 	dir_stack.push_back(pen_dir)
 	scale_stack.push_back(pen_scale)
+	size_stack.push_back(pen_size)
 
 ## restores pen state
 func pop_all():
@@ -193,6 +255,7 @@ func pop_all():
 	pen_pos = pos_stack.pop_back()
 	pen_dir = dir_stack.pop_back()
 	pen_scale = scale_stack.pop_back()
+	pen_size = size_stack.pop_back()
 	
 
 
@@ -206,13 +269,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		
 		#step l sys
-		
+		scan_sys()
 		queue_redraw()
-		
 	
+	#reset
 	if event.is_action_pressed("A"):
 		
-		sys = seedlings[randi_range(0, seedlings.size() - 1)]
+		sys = seedlings.pick_random()
 		queue_redraw()
 	
+	#get instructions
+	if event.is_action_pressed("S"):
+		print(sys)
 	

@@ -46,6 +46,7 @@ vec2 layer_transform(vec2 v, vec3 eye, float intralayer_depth){
 	intralayer_depth *= layer;
 	intralayer_depth += layer;
 	
+	
 	float d_layer = 1.0 - intralayer_depth * eye.z;
 	float d_focal = 1.0 - focal_layer * eye.z;
 
@@ -68,7 +69,7 @@ void vertex() {
 	float target_subviewport_zoom = 1.000001;
 	
 	shadow_pass = abs(CANVAS_MATRIX[0][0] - target_subviewport_zoom) < 5e-7 ? 1.0 : 0.0;
-	vec3 eye = shadow_pass > 0.5 ? light_pos : camera_position;
+	vec3 eye = shadow_pass > 0.5 ? light_pos : round(camera_position);
 	
 	
 	//vec2 lw = (MODEL_MATRIX * vec4(layer_transform(VERTEX, light_pos), 0.0, 1.0)).xy;
@@ -91,7 +92,7 @@ void fragment() {
 	//in the future, the COLOR.a channel will store intralayer_depth
 	//for now, well just say darker pixels are futher back
 	//range should be -1 <= ilDepth <= 1
-	float il_depth = (COLOR.r + COLOR.g + COLOR.b) / 1.5 - 1.0;
+	float il_depth = 1.0;//(COLOR.r + COLOR.g + COLOR.b) / 1.5 - 1.0;
 	
 	
 	
@@ -109,7 +110,7 @@ void fragment() {
 		
 		//find uv coords where we project onto shadowtex
 		vec2 lw = (model_matrix * vec4(layer_transform(vertex_pos, light_pos, il_depth), 0.0, 1.0)).xy;
-		light_uv = (lw - camera_position.xy) / vec2(640.0, 360.0) + 0.5;
+		light_uv = (lw - round(camera_position.xy)) / vec2(640.0, 360.0) + 0.5;
 		
 		
 		//if light uv would grab outside shadowtex, we just say there'll be 
