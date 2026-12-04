@@ -4,3 +4,4 @@
 
 [node name="LSystem" type="Node2D" unique_id=537066083]
 script = ExtResource("1_o0j44")
+pen_turn = 0.393

@@ -42,12 +42,10 @@ func _ready() -> void:
 	
 	
 	
-	RenderingServer.global_shader_parameter_set("light_pos", Vector3(-10, -10, 0))
-	
-	main_cam.limit_bottom = Global.level_size.y
-	main_cam.limit_right = Global.level_size.x
-	main_cam.limit_top = 0
-	main_cam.limit_left = 0
+	#main_cam.limit_bottom = Global.level_size.y
+	#main_cam.limit_right = Global.level_size.x
+	#main_cam.limit_top = 0
+	#main_cam.limit_left = 0
 	
 	
 	

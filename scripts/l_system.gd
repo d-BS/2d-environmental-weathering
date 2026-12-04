@@ -19,14 +19,22 @@ var size_stack:Array[float] = []
 
 
 #parameters that stay the same
-var color_base:Color
-var color_top:Color
+@export var color_base:Color = Color.WHITE
+@export var color_top:Color = Color.GREEN
 
-var base_size:float
-var pen_turn:float
-var delta_scale:float
-var turn_variance: float = 0.25
+## overall scale
+@export var base_size:float = 30
 
+## how much each turn goes, in radians
+@export var pen_turn:float = PI / 3
+
+## how much it shrinks / grows by, as a proportion
+@export var delta_scale:float = .75
+
+## how much turns can vary by, as a proportion
+@export var turn_variance: float = 0.15
+
+@export var start_pen_size: int = 10
 
 
 ## C for Clockwise W,  for counterclockwise, - for turn left, + for turn right,
@@ -48,9 +56,12 @@ var rules:Dictionary = {"A": [">vCWBCWA", ">vWCBWCA"],\
 
 
 
-#example of fractal binary tree
-#var seedlings:Array[String] = ["FA"]
-#var rules:Dictionary = {"A":["F[->vFA]+>vFA"]}
+#fractal binary tree
+
+## potential starting states / axioms
+#@export var seedlings:Array[String] = ["FA"]
+## each key gets replaced by one of its values every step
+#@export var rules:Dictionary = {"A":["F[->vFA]+>vFA"]}
 
 
 #thistle / shrub
@@ -118,12 +129,7 @@ func pen_setup():
 	pen_scale = 1.0
 	
 	#different depeinding on growth
-	pen_turn = PI / 3
-	base_size = 30
-	delta_scale = .75
-	color_base = Color.WHITE
-	color_top = Color.GREEN
-	pen_size = 10
+	pen_size = start_pen_size
 	
 
 

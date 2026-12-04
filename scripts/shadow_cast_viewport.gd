@@ -1,6 +1,10 @@
 extends SubViewport
 
 @export var main_cam:Camera2D
+@export var light_direction:Vector3 = Vector3(-1, -1, -1):
+	set(value):
+		RenderingServer.global_shader_parameter_set("light_pos", value)
+		light_direction = value
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -11,7 +15,9 @@ func _ready() -> void:
 	$Camera2D.zoom = Vector2(1.000001, 1.000001)
 	Global.parallax_mat.set_shader_parameter("shadowtex", get_texture())
 	
-	RenderingServer.global_shader_parameter_set("light_pos", Vector3(0, 50, -10))#(640/2.0, 360/2.0, 0))
+	light_direction = Vector3(-1, -1, -1)
+	
+	
 	
 	pass # Replace with function body.
 

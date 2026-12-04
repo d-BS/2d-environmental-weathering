@@ -139,13 +139,13 @@ func _process(delta: float) -> void:
 	#Apply rotations (Simple implementation)
 	#const rot_snap = deg_to_rad(22.5)
 	
-	var rot:float = feet.rotation
+	#var rot:float = feet.rotation
 	
 	#$TorsoSprite/LgCog.rotation = round(rot/rot_snap) * rot_snap
 	#$TorsoSprite/SmCog.rotation = -round(rot/rot_snap) * rot_snap
 	
-	$TorsoSprite/LgCog.rotation = rot
-	$TorsoSprite/SmCog.rotation = -rot
+	#$TorsoSprite/LgCog.rotation = rot
+	#$TorsoSprite/SmCog.rotation = -rot
 	
 	pass
 

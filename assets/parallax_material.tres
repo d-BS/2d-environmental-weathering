@@ -7,5 +7,5 @@ shader = ExtResource("1_bfqrh")
 shader_parameter/focal_layer = 1.0
 shader_parameter/shadow_default = true
 shader_parameter/shadow_strength = Vector3(0.2, 0.2, 0.2)
-shader_parameter/fog = Color(0.5569619, 0.81690514, 0.71551466, 1)
-shader_parameter/fog_strength = -0.51
+shader_parameter/fog = Color(0.17978266, 0.2549813, 0.5616058, 1)
+shader_parameter/fog_strength = 4.99999999999984

@@ -23,7 +23,7 @@ varying vec2 light_uv;
 varying mat4 model_matrix;
 varying vec2 vertex_pos;
 
-vec4 lerp(vec4 start, vec4 end, float t){
+vec3 lerp(vec3 start, vec3 end, float t){
 	return (1.0 - t) * start + t * end;
 }
 
@@ -92,7 +92,7 @@ void fragment() {
 	//in the future, the COLOR.a channel will store intralayer_depth
 	//for now, well just say darker pixels are futher back
 	//range should be -1 <= ilDepth <= 1
-	float il_depth = 1.0;//(COLOR.r + COLOR.g + COLOR.b) / 1.5 - 1.0;
+	float il_depth = 0.0;//(COLOR.r + COLOR.g + COLOR.b) / 1.5 - 1.0;
 	
 	
 	
@@ -126,7 +126,7 @@ void fragment() {
 		
 		
 		
-		COLOR = lerp(COLOR, fog, clamp(fog_strength/layer - fog_strength, .0, 1.0));
+		COLOR.rgb = lerp(COLOR.rgb, fog.rgb, clamp(fog_strength/layer - fog_strength, .0, 1.0));
 		
 		
 		//COLOR = (fog * fog_strength + COLOR * layer) / (fog_strength + layer);

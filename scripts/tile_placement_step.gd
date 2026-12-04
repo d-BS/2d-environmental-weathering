@@ -25,6 +25,7 @@ var curr_tile_source:TileSetAtlasSource
 
 var curr_placing_tile:Vector2i = Vector2i(0,0)
 
+var curr_tool:int = 0
 var mouse_down:bool = false
 
 var mouse_tiles:Array[Vector2i] = []
@@ -98,12 +99,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		
 		curr_tile_layer.set_cell(mouse_tiles[0], 0, curr_placing_tile)
 		
+		
+		
 	
 	
 	
 	if mouse_down:
 		
-		if(mouse_pos != mouse_tiles.back()):
+		if(mouse_pos != mouse_tiles.back() && curr_tool == 0):
 			mouse_tiles.append(mouse_pos)
 			curr_tile_layer.set_cells_terrain_connect(mouse_tiles, 0, 0, false)
 			
@@ -111,6 +114,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		
 	
 	if mouse_down && event.is_action_released("click"):
+		
+		#here we apply the rect
+		if (curr_tool == 1):
+			
+			
+			#ugliest thing I've written in a minute
+			
+			var last_col:bool = false
+			var i:int = mouse_pos.x
+			while 1:
+				var j :int = mouse_pos.y
+				var last_row:bool = false
+				while 1:
+					
+					curr_tile_layer.set_cell(Vector2i(i, j), 0, curr_placing_tile)
+					if last_row: break
+					j+=sign(mouse_tiles.front().y - mouse_pos.y)
+					if j == mouse_tiles.front().y: last_row = true
+				
+				if last_col: break
+				i+=sign(mouse_tiles.front().x - mouse_pos.x)
+				if i == mouse_tiles.front().x: last_col = true
+			
+			pass
+		
 		
 		mouse_down = false
 		mouse_tiles.clear()
@@ -375,3 +403,11 @@ func _on_add_layer_button_pressed() -> void:
 	setup_layer_dropdown()
 	
 	pass # Replace with function body.
+
+
+#0 is pen
+#1 is rect
+func _on_tool_selection_item_selected(index: int) -> void:
+	
+	curr_tool = index
+	
