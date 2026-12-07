@@ -2,6 +2,22 @@
 
 [ext_resource type="Script" uid="uid://btw00u7mh6uxe" path="res://scripts/l_system.gd" id="1_o0j44"]
 
+[sub_resource type="Gradient" id="Gradient_o0j44"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.56684494)
+colors = PackedColorArray(1, 0, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_4lvvd"]
+gradient = SubResource("Gradient_o0j44")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0, 0)
+
 [node name="LSystem" type="Node2D" unique_id=537066083]
 script = ExtResource("1_o0j44")
-pen_turn = 0.393
+pen_turn = 0.6283189999999799
+imgs = Dictionary[String, Texture2D]({
+"A": SubResource("GradientTexture2D_4lvvd")
+})

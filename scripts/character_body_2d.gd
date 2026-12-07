@@ -14,11 +14,14 @@ var head_on_ground:bool = false
 var foot_on_ground:bool = false
 
 
-const CAYOTE_MAX:float = .2
-var cayote_time:float = 0
+const CAYOTE_MAX:float = .15
+var cayote_timer:WeakRef = WeakRef.new()
 
-const JUMP_COOLDOWN:float = CAYOTE_MAX
-var j_cooldown_time:float = 0
+const JUMP_COOLDOWN:float = .3
+var jump_cooldown_timer:WeakRef = WeakRef.new()
+
+const JUMP_BUFFER:float = .15
+var jump_buffer_timer:WeakRef = WeakRef.new()
 
 
 ## Different Cog types:
@@ -42,13 +45,15 @@ func _ready() -> void:
 	#print("Sm rect:", $TorsoSprite/SmCog.region_rect)
 	#print("Lg rect:", $TorsoSprite/LgCog.region_rect)
 	
+	
 	pass
 
 
 func _physics_process(delta: float) -> void:
 	
+	
 	if feet.position.is_equal_approx(position):
-		printerr("Jump catching!")
+		printerr("head and feet sharing location!")
 		apply_central_force(Vector2(0, JUMP_VELOCITY))
 	
 	var rot = rotation
@@ -73,38 +78,36 @@ func _physics_process(delta: float) -> void:
 	
 	
 	# Handle jump.
-	
 	var can_jump:bool = false
-	var wants_jump:bool = Input.is_action_just_pressed("arrow_up")
 	
-	#cayote timer
-	if cayote_time > 0: cayote_time -= delta
-	if cayote_time < 0: cayote_time = 0
+	var wants_jump:bool = false
+	if Input.is_action_just_pressed("arrow_up"):
+		wants_jump = true
+		jump_buffer_timer = weakref(get_tree().create_timer(JUMP_BUFFER, false, true))
+	elif jump_buffer_timer.get_ref() != null:
+		wants_jump = true
 	
-	#jump cooldown
-	if j_cooldown_time > 0: j_cooldown_time -= delta
-	if j_cooldown_time < 0: j_cooldown_time = 0
 	
 	foot_on_ground = !feet.get_colliding_bodies().is_empty()
 	
-	if (foot_on_ground || head_on_ground): #and is_on_floor():
+	if (foot_on_ground || head_on_ground):
 		
-		cayote_time = CAYOTE_MAX
-		
+		cayote_timer = weakref(get_tree().create_timer(CAYOTE_MAX, false, true))
 	
-	can_jump = cayote_time > 0 && j_cooldown_time == 0
+	#applies cayote time, jump cooldown
+	can_jump = cayote_timer.get_ref() != null && jump_cooldown_timer.get_ref() == null
 	
 	
 	if wants_jump && can_jump:
 		
-		var jump_str:float = JUMP_VELOCITY + clampf(linear_velocity.y, -50, 100)
+		
+		var jump_str:float = JUMP_VELOCITY + clampf(linear_velocity.y, -50, 50)
 		
 		feet.apply_central_impulse(Vector2(0, jump_str))
 		apply_central_impulse(Vector2(0, jump_str))
 		
-		cayote_time = 0
-		j_cooldown_time = JUMP_COOLDOWN
-	
+		jump_cooldown_timer = weakref(get_tree().create_timer(JUMP_COOLDOWN, false, true))
+		jump_buffer_timer = WeakRef.new()
 	
 	# Get the input direction and handle the movement/deceleration.
 	# As good practice, you should replace UI actions with custom gameplay actions.

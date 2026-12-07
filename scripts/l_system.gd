@@ -54,7 +54,8 @@ var seedlings:Array[String] = ["CWBCWA", "WCBWCA"]
 var rules:Dictionary = {"A": [">vCWBCWA", ">vWCBWCA"],\
 						"B": ["[+>vCWBCWA]", "[->vCWBCWA]", "[+>vWCBWCA]", "[->vWCBWCA]"]}
 
-
+## note, only letters w/o a hardcoded instruction will get an image
+@export var imgs:Dictionary[String, Texture2D]
 
 #fractal binary tree
 
@@ -62,7 +63,7 @@ var rules:Dictionary = {"A": [">vCWBCWA", ">vWCBWCA"],\
 #@export var seedlings:Array[String] = ["FA"]
 ## each key gets replaced by one of its values every step
 #@export var rules:Dictionary = {"A":["F[->vFA]+>vFA"]}
-
+#@export var rules:Dictionary = {"A":["F[->vFA][-->vFA][++>vFA]+>vFA"]}
 
 #thistle / shrub
 #pen_angle = PI / 8
@@ -189,8 +190,8 @@ func draw_sys():
 			"]":
 				pop_all()
 			_:
+				tex(i)
 				pass
-	
 	
 	
 	
@@ -264,6 +265,12 @@ func pop_all():
 	pen_size = size_stack.pop_back()
 	
 
+func tex(texture:String):
+	
+	if !imgs.has(texture):
+		return
+	draw_texture_rect(imgs[texture], Rect2(pen_pos, Vector2(base_size * pen_scale, base_size * pen_scale)), false, get_color())
+	
 
 func get_color() -> Color:
 	
