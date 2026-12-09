@@ -8,6 +8,9 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_yb2f2"]
 radius = 4.0
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_tdyvc"]
+polygon = PackedVector2Array(4, 4, 4, -4, -4, -4, -4, 4)
+
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dhhln"]
 load_path = "res://.godot/imported/pixil-frame-0-2.png-76655f758ed30ed8a58e6b56b3ee7394.ctex"
 
@@ -55,6 +58,9 @@ turbulence_noise_strength = 1.5
 turbulence_noise_scale = 8.0
 turbulence_influence_over_life = SubResource("CurveTexture_dhhln")
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_nfoi7"]
+polygon = PackedVector2Array(-3, 8, -8, 3, -8, -3, -3, -8, 3, -8, 8, -3, 8, 3, 3, 8)
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_7ruok"]
 radius = 6.0
 
@@ -89,6 +95,9 @@ material = ExtResource("2_smb3p")
 texture = ExtResource("3_dhhln")
 region_enabled = true
 region_rect = Rect2(121, 48, 9, 9)
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="Feet" unique_id=2114777234]
+occluder = SubResource("OccluderPolygon2D_tdyvc")
 
 [node name="TorsoSprite" type="Node2D" parent="." unique_id=935650329]
 use_parent_material = true
@@ -137,6 +146,9 @@ amount = 64
 lifetime = 2.0
 collision_base_size = 0.0
 process_material = SubResource("ParticleProcessMaterial_4sp5u")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="TorsoSprite" unique_id=1556818985]
+occluder = SubResource("OccluderPolygon2D_nfoi7")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1157682258]
 use_parent_material = true

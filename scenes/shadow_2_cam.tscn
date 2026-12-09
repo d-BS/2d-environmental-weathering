@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://bbh3jhl5lsyt" path="res://scripts/camera_2d.gd" id="4_vtkje"]
 [ext_resource type="TileSet" uid="uid://ccousctvu8ow4" path="res://assets/blob_tile_set.tres" id="6_hs4b0"]
 [ext_resource type="PackedScene" uid="uid://dypmutkugf46t" path="res://scenes/shadow_cast.tscn" id="8_ekuft"]
+[ext_resource type="PackedScene" uid="uid://dcctbvmguxrvi" path="res://scenes/shader_layer.tscn" id="9_e3xyv"]
 
 [sub_resource type="Gradient" id="Gradient_hs4b0"]
 interpolation_mode = 1
@@ -138,6 +139,8 @@ step = 0.2
 
 [node name="ShadowCast" parent="CanvasLayer" unique_id=765401421 node_paths=PackedStringArray("main_cam") instance=ExtResource("8_ekuft")]
 main_cam = NodePath("../../Camera2D")
+
+[node name="ShaderLayer" parent="." unique_id=109767574 instance=ExtResource("9_e3xyv")]
 
 [connection signal="value_changed" from="CanvasLayer/Control/VSlider" to="." method="_on_v_slider_value_changed"]
 [connection signal="value_changed" from="CanvasLayer/Control/HSlider" to="." method="_on_h_slider_value_changed"]

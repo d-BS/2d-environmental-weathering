@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dcctbvmguxrvi"]
+
+[ext_resource type="Shader" uid="uid://bfiwn6jk2djan" path="res://scripts/shaders/vfx.gdshader" id="1_8xm16"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4sp5u"]
+shader = ExtResource("1_8xm16")
+shader_parameter/bloom_spread = 0.999999999999968
+shader_parameter/bloom_intensity = 0.249999999999992
+
+[node name="ShaderLayer" type="CanvasLayer" unique_id=109767574]
+layer = 256
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=622747191]
+material = SubResource("ShaderMaterial_4sp5u")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

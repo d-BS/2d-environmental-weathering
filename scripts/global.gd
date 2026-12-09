@@ -3,6 +3,7 @@ extends Node
 var current_scene:Node = null
 var new_scene:PackedScene = preload("res://scenes/sample_level_scene.tscn")
 var parallax_mat:ShaderMaterial = preload("res://assets/parallax_material.tres")
+var shader_scene:PackedScene = preload("res://scenes/shader_layer.tscn")
 
 ## Images which we pass between scenes
 var playerLayer:int = 0
@@ -23,6 +24,8 @@ func _ready() -> void:
 	shadow_cast.resize(230400)
 	shadow_cast.fill(0)
 	
+	setup_global_shaders()
+	
 	pass # Replace with function body.
 
 
@@ -35,7 +38,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	if event.is_action_pressed("R"):
 		_deferred_reset_scene.call_deferred()
-	
+	if event.is_action_pressed("screenshot"):
+		get_viewport().get_texture().get_image().save_png("res://screenshot/screenshot.png")
+		
 
 ## changes the scene to the given path
 func set_scene(path:String):
@@ -54,3 +59,9 @@ func _deferred_reset_scene():
 	current_scene.queue_free()
 	current_scene = new_scene.instantiate()
 	get_tree().root.add_child(current_scene)
+
+func setup_global_shaders():
+	
+	add_child(shader_scene.instantiate())
+	
+	pass

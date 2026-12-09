@@ -5,7 +5,7 @@
 [ext_resource type="Material" uid="uid://do3e73qlii6qi" path="res://assets/parallax_material.tres" id="2_tut76"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_q6l2a"]
-size = Vector2(36, 16)
+size = Vector2(35, 16)
 
 [sub_resource type="Animation" id="Animation_heglh"]
 length = 0.001
@@ -63,6 +63,7 @@ libraries/ = SubResource("AnimationLibrary_crpxp")
 [node name="Area2D" type="Area2D" parent="." unique_id=1519052774]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=210764250]
+position = Vector2(0.5, 0)
 shape = SubResource("RectangleShape2D_q6l2a")
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

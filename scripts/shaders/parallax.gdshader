@@ -135,7 +135,12 @@ void fragment() {
 	}
 }
 
-//void light() {
-//	// Called for every pixel for every light affecting the CanvasItem.
-//	// Uncomment to replace the default light processing function with this one.
-//}
+void light() {
+	// Called for every pixel for every light affecting the CanvasItem.
+	// Uncomment to replace the default light processing function with this one.
+	
+	if (shadow_pass < 0.5) {
+		float cNdotL = 1.0;//max(0.0, dot(NORMAL, LIGHT_DIRECTION));
+  		LIGHT = vec4(LIGHT_COLOR.rgb * COLOR.rgb * LIGHT_ENERGY * cNdotL, LIGHT_COLOR.a);
+	}
+}
