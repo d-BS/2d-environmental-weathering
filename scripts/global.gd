@@ -24,13 +24,13 @@ func _ready() -> void:
 	shadow_cast.resize(230400)
 	shadow_cast.fill(0)
 	
-	setup_global_shaders()
+	#setup_global_shaders()
 	
 	pass # Replace with function body.
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	
 	pass
 

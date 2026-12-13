@@ -2,8 +2,8 @@ shader_type canvas_item;
 global uniform vec3 light_pos;
 global uniform vec3 camera_position;
 
-uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
-uniform sampler2D shadowtex : repeat_disable, filter_nearest;
+//uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+uniform sampler2D shadowtex : repeat_disable, filter_linear;
 
 
 uniform float focal_layer = 1.0;
@@ -20,14 +20,16 @@ instance uniform vec2 scale = vec2(1.0, 1.0);
 //0 false, 1 true
 varying float shadow_pass;
 varying vec2 light_uv;
-varying mat4 model_matrix;
-varying vec2 vertex_pos;
+varying float slice_offset;
 
-vec3 lerp(vec3 start, vec3 end, float t){
+vec3 vlerp(vec3 start, vec3 end, float t){
+	return (1.0 - t) * start + t * end;
+}
+float flerp(float start, float end, float t){
 	return (1.0 - t) * start + t * end;
 }
 
-vec2 layer_transform(vec2 v, vec3 eye, float intralayer_depth){
+vec2 layer_transform(vec2 v, vec3 eye){
 	
 	
 	//s(layer) = layer / (1 - layer * z)
@@ -36,29 +38,19 @@ vec2 layer_transform(vec2 v, vec3 eye, float intralayer_depth){
 	// ->
 	//s_norm = = layer * (1 - focal * z) / (focal * (1 - layer * z))
 	
+	float sublayer = layer + slice_offset;
 	
-	
-	//scales down to the scale of change we're looking for
-	//ill replace this with real math later
-	intralayer_depth *= .1;
-	
-	//scales the change once again w the layer scale, moves to layer loc
-	intralayer_depth *= layer;
-	intralayer_depth += layer;
-	
-	
-	float d_layer = 1.0 - intralayer_depth * eye.z;
+	float d_layer = 1.0 - sublayer * eye.z;
 	float d_focal = 1.0 - focal_layer * eye.z;
 
 	// if eye at or past layer, sweep under the rug
 	if (d_layer < 1e-4 || d_focal < 1e-4) return vec2(1e6);
 
-	float s = (intralayer_depth * d_focal) / (focal_layer * d_layer);
+	float s = (sublayer * d_focal) / (focal_layer * d_layer);
 	vec2 c = eye.xy / scale;
 	
 	// v*s + c*(1 - s)
 	return s * (v - c) + c;
-	
 }
 
 
@@ -72,13 +64,16 @@ void vertex() {
 	vec3 eye = shadow_pass > 0.5 ? light_pos : round(camera_position);
 	
 	
-	//vec2 lw = (MODEL_MATRIX * vec4(layer_transform(VERTEX, light_pos), 0.0, 1.0)).xy;
-	//light_uv = (lw - camera_position.xy) / vec2(640.0, 360.0) + 0.5;
-	model_matrix = MODEL_MATRIX;
-	vertex_pos = VERTEX;
+	//INSTANCE_CUSTOM stores per-instance info for each slice,
+	// r = instance #, g = # of instances (prob 16), b = offset from layer
+	slice_offset = INSTANCE_CUSTOM.b;
+	
+	vec2 lw = (MODEL_MATRIX * vec4(layer_transform(VERTEX, light_pos), 0.0, 1.0)).xy;
+	light_uv =  (lw - camera_position.xy) / vec2(640.0,360.0) + .5;
 	
 	
-	VERTEX = layer_transform(VERTEX, eye, 0.0);
+	
+	VERTEX = layer_transform(VERTEX, eye);
 	
 	
 }
@@ -89,46 +84,35 @@ void fragment() {
 	
 	float shadow_bias = .0;
 	
-	//in the future, the COLOR.a channel will store intralayer_depth
-	//for now, well just say darker pixels are futher back
-	//range should be -1 <= ilDepth <= 1
-	float il_depth = 0.0;//(COLOR.r + COLOR.g + COLOR.b) / 1.5 - 1.0;
-	
-	
 	
 	
 	//this branch is for the shadow cam
 	if (shadow_pass > 0.5) {
 		if (COLOR.a < 0.1)
 			discard;
-		COLOR = vec4(layer, 0.0, 0.0, 1.0);
+		COLOR = vec4(layer + slice_offset, 0.0, 0.0, 1.0);
 		
 	
 	}
 	//this branch is for the main viewport
 	else {
 		
-		//find uv coords where we project onto shadowtex
-		vec2 lw = (model_matrix * vec4(layer_transform(vertex_pos, light_pos, il_depth), 0.0, 1.0)).xy;
-		light_uv = (lw - round(camera_position.xy)) / vec2(640.0, 360.0) + 0.5;
-		
 		
 		//if light uv would grab outside shadowtex, we just say there'll be 
 		//no shadows. Otherwise, we grab from shadowtex.
 		//maybe this will be more sophisticated in the future, but this is
 		//good enough for now
+		
 		float occluded = (clamp(light_uv, vec2(0.0), vec2(1.0)) != light_uv)
 						? shadow_default ? 999.9 : 0.0 : texture(shadowtex, light_uv).r;
 		
-		if (occluded > layer + shadow_bias)
-			COLOR.rgb *= shadow_strength;
+		if (occluded > (layer + slice_offset + shadow_bias))
+			COLOR.rgb *= flerp(1.0, shadow_strength.r, clamp((occluded - (layer + slice_offset + shadow_bias)) * 50.0, 0.0, 1.0));
 		//COLOR.a = COLOR.a > .5 ? 1.0 : 0.0;
 		
 		
 		
-		COLOR.rgb = lerp(COLOR.rgb, fog.rgb, clamp(fog_strength/layer - fog_strength, .0, 1.0));
-		
-		
+		COLOR.rgb = vlerp(COLOR.rgb, fog.rgb, clamp(fog_strength/layer + slice_offset - fog_strength, .0, 1.0));
 		//COLOR = (fog * fog_strength + COLOR * layer) / (fog_strength + layer);
 		
 		
@@ -139,6 +123,8 @@ void light() {
 	// Called for every pixel for every light affecting the CanvasItem.
 	// Uncomment to replace the default light processing function with this one.
 	
+	//approximation of default lighting I found on a godot forum
+	//makes it so that shadow cam does not apply lighting
 	if (shadow_pass < 0.5) {
 		float cNdotL = 1.0;//max(0.0, dot(NORMAL, LIGHT_DIRECTION));
   		LIGHT = vec4(LIGHT_COLOR.rgb * COLOR.rgb * LIGHT_ENERGY * cNdotL, LIGHT_COLOR.a);

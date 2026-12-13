@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cema4j13w0mud"]
+
+[ext_resource type="Script" uid="uid://dlo3cc024nc5n" path="res://scripts/frame_editor.gd" id="1_xy22k"]
+
+[node name="frameEditor" type="Node2D" unique_id=1292124474]
+script = ExtResource("1_xy22k")
