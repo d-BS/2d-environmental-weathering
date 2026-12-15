@@ -1,10 +1,13 @@
-extends Node2D
+class_name SlicedImgLayer extends MultiMeshInstance2D
 
-@export var display_texture:ImageTexture
 @export var display_mesh:ArrayMesh
-@export var mMesh:MultiMeshInstance2D
 
-@export var layer:float = 1.0
+## slot 5 is playerlayer, 0-3 is fg, 5+ is bg
+@export var slot_number:int = 5
+
+var zlayer_start:float
+var layer_start:float
+
 
 var slice_count:int = 32
 
@@ -12,19 +15,25 @@ var slice_count:int = 32
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	
-	#mMesh.texture = display_texture.base_texture
-	#mMesh.multimesh.mesh = display_texture.mesh
-	mMesh.multimesh.instance_count = slice_count
+	multimesh = MultiMesh.new()
+	multimesh.use_custom_data = true
+	multimesh.mesh = display_mesh
 	
-	mMesh.set_instance_shader_parameter("layer", layer)
-	mMesh.set_instance_shader_parameter("scale", scale)
+	material = Global.parallax_mat
+	multimesh.instance_count = slice_count
+	
+	var expected_slot_size = .1
+	zlayer_start = expected_slot_size * slot_number + expected_slot_size/2
+	layer_start = 1 / zlayer_start
+	
+	
+	set_instance_shader_parameter("layer", layer_start)
+	set_instance_shader_parameter("scale", scale)
 	
 	for i in range(slice_count):
-		mMesh.multimesh.set_instance_transform_2d(i, global_transform)
-		mMesh.multimesh.set_instance_custom_data(i, \
-								Color(i, slice_count, \
-								(i - slice_count / 2.0) / (slice_count * 10) ))
-	
+		multimesh.set_instance_transform_2d(i, global_transform)
+		multimesh.set_instance_custom_data(i, Color(i, slice_count, expected_slot_size, 0))
+		
 	pass # Replace with function body.
 
 

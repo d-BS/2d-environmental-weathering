@@ -4,7 +4,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4sp5u"]
 shader = ExtResource("1_8xm16")
-shader_parameter/bloom_spread = 0.999999999999968
+shader_parameter/bloom_spread = 1.999999999999936
 shader_parameter/bloom_intensity = 0.249999999999992
 
 [node name="ShaderLayer" type="CanvasLayer" unique_id=109767574]

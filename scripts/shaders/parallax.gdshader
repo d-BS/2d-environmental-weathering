@@ -17,6 +17,7 @@ uniform float fog_strength;
 instance uniform float layer = 1.0;
 instance uniform vec2 scale = vec2(1.0, 1.0);
 
+
 //0 false, 1 true
 varying float shadow_pass;
 varying vec2 light_uv;
@@ -61,12 +62,17 @@ void vertex() {
 	float target_subviewport_zoom = 1.000001;
 	
 	shadow_pass = abs(CANVAS_MATRIX[0][0] - target_subviewport_zoom) < 5e-7 ? 1.0 : 0.0;
-	vec3 eye = shadow_pass > 0.5 ? light_pos : round(camera_position);
+	vec3 eye = shadow_pass > 0.5 ? light_pos : camera_position;//round(camera_position);
 	
 	
 	//INSTANCE_CUSTOM stores per-instance info for each slice,
-	// r = instance #, g = # of instances (prob 16), b = offset from layer
-	slice_offset = INSTANCE_CUSTOM.b;
+	// r = instance #, g = # of instances (prob 16). b = expected slot size
+	// calc for slice offset is : 1/(z + n(.00625)), where z is 1/layer, and n is 0-31
+	//or 160/(160 z + n)
+	//I dont understand why I need the * 1.4 here
+	float slice_padding = 1.4 * INSTANCE_CUSTOM.b / INSTANCE_CUSTOM.g;
+	slice_offset = layer - 1.0 /( (1.0/layer) + (INSTANCE_CUSTOM.r * slice_padding));
+	
 	
 	vec2 lw = (MODEL_MATRIX * vec4(layer_transform(VERTEX, light_pos), 0.0, 1.0)).xy;
 	light_uv =  (lw - camera_position.xy) / vec2(640.0,360.0) + .5;
@@ -106,13 +112,14 @@ void fragment() {
 		float occluded = (clamp(light_uv, vec2(0.0), vec2(1.0)) != light_uv)
 						? shadow_default ? 999.9 : 0.0 : texture(shadowtex, light_uv).r;
 		
+		//applies shadow, with some crude anti-aliasing
 		if (occluded > (layer + slice_offset + shadow_bias))
-			COLOR.rgb *= flerp(1.0, shadow_strength.r, clamp((occluded - (layer + slice_offset + shadow_bias)) * 50.0, 0.0, 1.0));
+			COLOR.rgb *= flerp(1.0, shadow_strength.r, clamp((occluded - (layer + slice_offset + shadow_bias)) * 40.0, 0.0, 1.0));
 		//COLOR.a = COLOR.a > .5 ? 1.0 : 0.0;
 		
 		
 		
-		COLOR.rgb = vlerp(COLOR.rgb, fog.rgb, clamp(fog_strength/layer + slice_offset - fog_strength, .0, 1.0));
+		COLOR.rgb = vlerp(COLOR.rgb, fog.rgb, clamp(fog_strength/(layer + slice_offset) - fog_strength, .0, 1.0));
 		//COLOR = (fog * fog_strength + COLOR * layer) / (fog_strength + layer);
 		
 		

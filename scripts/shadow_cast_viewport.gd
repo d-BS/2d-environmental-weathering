@@ -33,7 +33,7 @@ func _process(_delta: float) -> void:
 	var cam_pos:Vector2 = Vector2.ZERO
 	if is_instance_valid(main_cam):
 		#main_cam.position = round(main_cam.position)
-		cam_pos = round(main_cam.get_screen_center_position())
+		cam_pos = main_cam.get_screen_center_position()
 	
 	
 	if Engine.is_editor_hint():

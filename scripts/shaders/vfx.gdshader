@@ -2,8 +2,8 @@ shader_type canvas_item;
 
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
 
-uniform float bloom_spread = 1;
-uniform float bloom_intensity = 2;
+uniform float bloom_spread = 1.0;
+uniform float bloom_intensity = 1.0;
 
 const float quantization_amt = 16.0;
 
@@ -39,7 +39,7 @@ void fragment() {
 	// Called for every pixel the material is visible on.
 	vec3 screen_color = texture(screen_texture, SCREEN_UV).rgb + ((sum / 9.0) * bloom_intensity).rgb;
 	
-	vec3 quantized_color = floor(screen_color * quantization_amt) / quantization_amt;
+	vec3 quantized_color = screen_color;//floor(screen_color * quantization_amt) / quantization_amt;
 	
 	
 	COLOR = vec4(quantized_color, 1);

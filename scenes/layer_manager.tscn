@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://mjoq706v7kuc"]
+
+[ext_resource type="Script" uid="uid://dqt0oqv178elh" path="res://scripts/layer_manager.gd" id="1_35uuq"]
+
+[node name="LayerManager" type="Node2D" unique_id=48614200]
+script = ExtResource("1_35uuq")

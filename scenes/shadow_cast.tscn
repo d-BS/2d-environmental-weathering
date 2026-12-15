@@ -4,8 +4,6 @@
 
 [node name="ShadowCast" type="SubViewport" unique_id=765401421]
 handle_input_locally = false
-snap_2d_transforms_to_pixel = true
-snap_2d_vertices_to_pixel = true
 debug_draw = 4
 use_hdr_2d = true
 scaling_3d_mode = 5
