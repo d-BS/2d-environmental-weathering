@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://d1cfqqt75yblq"]
+
+[ext_resource type="Script" uid="uid://cakdgifqcgelx" path="res://scripts/depth_test.gd" id="1_djueu"]
+[ext_resource type="PackedScene" uid="uid://dypmutkugf46t" path="res://scenes/shadow_cast.tscn" id="1_shfoo"]
+[ext_resource type="Script" uid="uid://cphudav2a1qov" path="res://scripts/sliced_img_layer.gd" id="2_djueu"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_ctc5j"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_u5pym"]
+size = Vector2(100, 100)
+
+[node name="DepthTest" type="Node2D" unique_id=1903429797 node_paths=PackedStringArray("main_cam", "sample_cube")]
+script = ExtResource("1_djueu")
+main_cam = NodePath("Camera2D")
+sample_cube = NodePath("SlicedImgLayer")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1992817463]
+
+[node name="SlicedImgLayer" type="MultiMeshInstance2D" parent="." unique_id=1397049132]
+position = Vector2(-63, 41)
+scale = Vector2(1.1941005, 1.1269093)
+multimesh = SubResource("MultiMesh_ctc5j")
+script = ExtResource("2_djueu")
+display_mesh = SubResource("QuadMesh_u5pym")
+metadata/_custom_type_script = "uid://cphudav2a1qov"
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1118924107]
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="CanvasLayer" unique_id=1848455886]
+offset_right = 640.0
+offset_bottom = 360.0
+scale = Vector2(0.32950547, 0.32950547)
+
+[node name="ShadowCast" parent="CanvasLayer" unique_id=765401421 node_paths=PackedStringArray("main_cam") instance=ExtResource("1_shfoo")]
+main_cam = NodePath("../../Camera2D")

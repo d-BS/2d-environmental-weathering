@@ -20,7 +20,6 @@ func _ready() -> void:
 	light_direction = Vector3(-1, -1, -1)
 	
 	
-	
 	pass # Replace with function body.
 
 

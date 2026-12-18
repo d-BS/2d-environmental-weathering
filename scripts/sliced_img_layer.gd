@@ -1,9 +1,9 @@
 class_name SlicedImgLayer extends MultiMeshInstance2D
 
-@export var display_mesh:ArrayMesh
+@export var display_mesh:Mesh
 
-## slot 5 is playerlayer, 0-3 is fg, 5+ is bg
-@export var slot_number:int = 5
+## slot 10 is playerlayer, 0-9 is fg, 10+ is bg
+@export var slot_number:int = 10
 
 var zlayer_start:float
 var layer_start:float
@@ -28,7 +28,6 @@ func _ready() -> void:
 	
 	
 	set_instance_shader_parameter("layer", layer_start)
-	set_instance_shader_parameter("scale", scale)
 	
 	for i in range(slice_count):
 		multimesh.set_instance_transform_2d(i, global_transform)
